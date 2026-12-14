@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="t">
+<title id="t">How Netflix Killed Our Imagination: a video essay by Shataaxi Chauhan</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0c18"/><stop offset="1" stop-color="#15112a"/></linearGradient>
+<radialGradient id="glow" cx=".72" cy=".42" r=".55"><stop offset="0" stop-color="#1935cb" stop-opacity=".55"/><stop offset="1" stop-color="#1935cb" stop-opacity="0"/></radialGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#fff" opacity=".035"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect width="1600" height="900" fill="url(#glow)"/>
+<!-- endless row of identical thumbnails, fading out -->
+<g opacity=".9">
+ <g fill="#232445"><rect x="820" y="150" width="220" height="124" rx="10"/><rect x="1060" y="150" width="220" height="124" rx="10"/><rect x="1300" y="150" width="220" height="124" rx="10"/><rect x="1540" y="150" width="220" height="124" rx="10"/></g>
+ <g fill="#1c1d38"><rect x="820" y="298" width="220" height="124" rx="10"/><rect x="1060" y="298" width="220" height="124" rx="10"/><rect x="1300" y="298" width="220" height="124" rx="10"/><rect x="1540" y="298" width="220" height="124" rx="10"/></g>
+ <g fill="#16172e"><rect x="820" y="446" width="220" height="124" rx="10"/><rect x="1060" y="446" width="220" height="124" rx="10"/><rect x="1300" y="446" width="220" height="124" rx="10"/><rect x="1540" y="446" width="220" height="124" rx="10"/></g>
+ <g fill="none" stroke="#34365e" stroke-width="3"><path d="M918 196l26 16-26 16z M1158 196l26 16-26 16z M1398 196l26 16-26 16z"/></g>
+</g>
+<!-- the one thumbnail still dreaming: a cloud drifting out of its frame -->
+<rect x="1060" y="298" width="220" height="124" rx="10" fill="#f3ead6"/>
+<g fill="#fffaf0" stroke="#15112a" stroke-width="4">
+ <path d="M1128 372c-24 0-30-30-8-38 0-26 34-34 46-16 12-22 50-16 50 12 22-2 30 32 6 42z"/>
+ <path d="M1238 286c-16 0-20-20-5-26 0-18 24-23 32-11 9-15 35-11 35 9 15-1 21 22 4 28z" opacity=".95"/>
+ <path d="M1318 214c-11 0-14-14-3-18 0-12 16-16 22-7 6-10 24-8 24 6 10 0 14 15 3 19z" opacity=".8"/>
+</g>
+<!-- autoplay prompt -->
+<g font-family="'Courier New',monospace" fill="#f3ead6">
+ <rect x="820" y="612" width="580" height="88" rx="12" fill="#0b0c18" stroke="#f3ead6" stroke-opacity=".35" stroke-width="2"/>
+ <text x="850" y="650" font-size="22" letter-spacing="1">NEXT EPISODE IN 5</text>
+ <text x="850" y="682" font-size="18" opacity=".6">autoplay is on · imagination is buffering</text>
+ <circle cx="1352" cy="656" r="24" fill="none" stroke="#f3ead6" stroke-width="3"/><path d="M1346 645l16 11-16 11z" fill="#f3ead6"/>
+ <rect x="820" y="720" width="700" height="6" rx="3" fill="#2a2b4d"/><rect x="820" y="720" width="540" height="6" rx="3" fill="#ee382d"/>
+</g>
+<!-- title -->
+<g fill="#f3ead6">
+ <text x="96" y="150" font-family="'Courier New',monospace" font-size="24" letter-spacing="3" opacity=".75">VIDEO ESSAY · 2025</text>
+ <text x="90" y="300" font-family="Georgia,'Times New Roman',serif" font-size="118" letter-spacing="-5">How Netflix</text>
+ <text x="90" y="420" font-family="Georgia,'Times New Roman',serif" font-size="118" letter-spacing="-5" font-style="italic" fill="#8fa2ff">killed</text>
+ <text x="90" y="540" font-family="Georgia,'Times New Roman',serif" font-size="118" letter-spacing="-5">our imagination</text>
+ <text x="96" y="640" font-family="Arial,Helvetica,sans-serif" font-size="30" opacity=".8">…and we didn’t even notice.</text>
+ <text x="96" y="790" font-family="'Courier New',monospace" font-size="22" letter-spacing="2" opacity=".6">SHATAAXI CHAUHAN</text>
+</g>
+<rect width="1600" height="900" fill="url(#scan)"/>
+</svg>

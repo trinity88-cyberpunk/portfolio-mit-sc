@@ -20,9 +20,10 @@ document.querySelectorAll('dialog:not(#startup)').forEach(panel=>{
  panel.onclose=()=>{if(location.hash==='#'+panel.id)history.replaceState(null,'',location.pathname+location.search)};
 });
 function hashPanel(){if(['#binder','#roll'].includes(location.hash))openPanel($(location.hash))}
-document.querySelectorAll('[data-sheet]').forEach((b,i)=>b.onclick=()=>{
- document.querySelectorAll('[data-sheet]').forEach((tab,j)=>tab.setAttribute('aria-pressed',i===j));
- document.querySelectorAll('.leaf ol').forEach((ol,j)=>ol.hidden=i!==j)
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-cat]').forEach(t=>t.setAttribute('aria-pressed',t===b));
+ const c=b.dataset.cat;
+ document.querySelectorAll('.course').forEach(t=>t.classList.toggle('dim',c!=='all'&&!t.classList.contains(c)));
 });
 const frames=[...document.querySelectorAll('[data-photo]')];
 let current=0;
@@ -111,4 +112,10 @@ if($('#reel')){
   player.replaceChildren(frame);
  }));
  reel.addEventListener('close',()=>player.replaceChildren());
+}
+
+/* scroll reveal */
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.card,.plate,.copy>h2,.extras>*,.marks a').forEach((el,i)=>{el.classList.add('reveal');el.style.setProperty('--rd',(i%3)*90+'ms');io.observe(el)});
 }
