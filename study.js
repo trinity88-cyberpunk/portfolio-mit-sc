@@ -1,4 +1,13 @@
 const $=q=>document.querySelector(q);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const glyphs='01#*+=ABCDEFHKMNRSTXZ';
+/* GSAP is preloaded by index.html only and attached here, so a slow CDN never holds up the rest of the site. */
+const gsapLink=document.querySelector('link[rel=preload][href*="/gsap"]');
+const gsapReady=new Promise(done=>{
+ if(!gsapLink||calm)return done(null);
+ const s=document.createElement('script');Object.assign(s,{src:gsapLink.href,integrity:gsapLink.integrity,crossOrigin:'anonymous'});
+ s.onload=()=>done(window.gsap||null);s.onerror=()=>done(null);document.head.append(s);
+});
 function time(){ $('time').textContent=new Date().toLocaleTimeString('en-US',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}) }
 if ($("time")) {time();setInterval(time,15000);}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
@@ -20,9 +29,10 @@ document.querySelectorAll('dialog:not(#startup)').forEach(panel=>{
  panel.onclose=()=>{if(location.hash==='#'+panel.id)history.replaceState(null,'',location.pathname+location.search)};
 });
 function hashPanel(){if(['#binder','#roll'].includes(location.hash))openPanel($(location.hash))}
-document.querySelectorAll('[data-sheet]').forEach((b,i)=>b.onclick=()=>{
- document.querySelectorAll('[data-sheet]').forEach((tab,j)=>tab.setAttribute('aria-pressed',i===j));
- document.querySelectorAll('.leaf ol').forEach((ol,j)=>ol.hidden=i!==j)
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-cat]').forEach(t=>t.setAttribute('aria-pressed',t===b));
+ const c=b.dataset.cat;
+ document.querySelectorAll('.course').forEach(t=>t.classList.toggle('dim',c!=='all'&&!t.classList.contains(c)));
 });
 const frames=[...document.querySelectorAll('[data-photo]')];
 let current=0;
@@ -70,11 +80,12 @@ if(map){
  if(!intro.open)return;
  clearTimeout(auto);clearTimeout(done);
  intro.classList.add('zoom');
- done=setTimeout(()=>{intro.close();map.classList.add('unfold');drawMap();try{sessionStorage.setItem('entered','yes')}catch{}},skip||matchMedia('(prefers-reduced-motion:reduce)').matches?0:790);
+ introTl?.progress(1);
+ done=setTimeout(()=>{intro.close();map.classList.add('unfold');drawMap();scramble($('.identity h1'),1100,450);try{sessionStorage.setItem('entered','yes')}catch{}},skip||matchMedia('(prefers-reduced-motion:reduce)').matches?0:790);
  }
  function boot(){
  map.classList.remove('unfold');intro.classList.remove('zoom');intro.showModal();intro.focus();
- auto=setTimeout(()=>enter(),3600);
+ auto=setTimeout(()=>enter(),3600);intro.classList.add('pre');introIn();
  }
  intro.querySelectorAll('button').forEach(b=>b.onclick=()=>enter(b.classList.contains('skipboot')));
  intro.oncancel=e=>{e.preventDefault();enter(true)};
@@ -111,4 +122,72 @@ if($('#reel')){
   player.replaceChildren(frame);
  }));
  reel.addEventListener('close',()=>player.replaceChildren());
+}
+
+/* scroll reveal */
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ document.querySelectorAll('.card,.plate,.copy>h2,.extras>*,.marks a').forEach((el,i)=>{el.classList.add('reveal');el.style.setProperty('--rd',(i%3)*90+'ms');io.observe(el)});
+}
+
+/* ---------- motion pass: boot timeline, Matrix decode, magnetic folders, page transitions, cloud & fish ---------- */
+/* Decode a plain-text heading left to right, with a few green terminal glyphs running ahead. Text ends exactly as written. */
+function scramble(el,dur=900,wait=0){
+ if(!el||calm||el.children.length||el.dataset.decoding)return;
+ const text=el.textContent,len=text.length,lead=6;let t0;
+ el.dataset.decoding=1;el.setAttribute('aria-label',text);
+ const esc=c=>c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ function frame(now){
+  t0??=now;const p=Math.max(0,Math.min(1,(now-t0-wait)/dur)),n=Math.round((1-(1-p)**2)*len);
+  let fuzz='';for(let i=n;i<Math.min(len,n+lead);i++)fuzz+=text[i]===' '?' ':glyphs[Math.random()*glyphs.length|0];
+  el.innerHTML=esc(text.slice(0,n))+'<span class="glyph" aria-hidden="true">'+fuzz+'</span><span class="ghost" aria-hidden="true">'+esc(text.slice(n+lead))+'</span>';
+  if(p<1)requestAnimationFrame(frame);else{el.textContent=text;el.removeAttribute('aria-label');delete el.dataset.decoding}
+ }
+ requestAnimationFrame(frame);
+}
+/* Project page titles decode once per visit, not on every return. */
+const title=$('.feature h1');
+if(title){let seen;try{seen=sessionStorage.getItem('decoded:'+location.pathname);sessionStorage.setItem('decoded:'+location.pathname,1)}catch{}if(!seen)scramble(title,800,120)}
+/* Boot intro: the desk and title settle in (if GSAP arrives within 0.4 s), and the screen types its name. */
+var introTl;
+function introIn(){
+ const intro=$('#startup');
+ scramble($('.screen span:nth-child(2)'),1500,350);
+ Promise.race([gsapReady,new Promise(r=>setTimeout(r,400))]).then(g=>{
+  intro.classList.remove('pre');
+  if(!g||!intro.open)return;
+  introTl?.progress(1);
+  introTl=g.timeline({defaults:{ease:'power3.out',duration:.75}})
+   .from('.machine',{y:22,autoAlpha:0,duration:.9,clearProps:'transform,opacity,visibility'})
+   .from('.startupText>*',{y:26,autoAlpha:0,stagger:.09,clearProps:'transform,opacity,visibility'},.2)
+   .from('.skipboot',{autoAlpha:0,duration:.4,clearProps:'opacity,visibility'},.8);
+ });
+}
+/* Magnetic folders: each folder leans toward the cursor and springs back when it leaves. Mouse/trackpad only. */
+gsapReady.then(gsap=>{
+ if(!gsap||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+ document.querySelectorAll('.node .object>*').forEach(o=>{
+  const node=o.closest('.node'),x=gsap.quickTo(o,'x',{duration:.45,ease:'power3'}),y=gsap.quickTo(o,'y',{duration:.45,ease:'power3'});
+  gsap.set(o,{transformPerspective:520});
+  node.addEventListener('pointermove',e=>{
+   const r=node.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+   x(dx*14);y(dy*10);gsap.to(o,{rotationY:dx*16,rotationX:-dy*12,duration:.45,ease:'power3',overwrite:'auto'});
+  });
+  node.addEventListener('pointerleave',()=>gsap.to(o,{x:0,y:0,rotationX:0,rotationY:0,duration:1.1,ease:'elastic.out(1,.38)',overwrite:true}));
+ });
+});
+/* Cross-page transitions (CSS @view-transition): the clicked card's picture travels into the project page and back. */
+const file=u=>new URL(u,location.href).pathname.split('/').pop()||'index.html';
+function heroFor(other){
+ const el=$('.projects')?document.querySelector('.card[href="'+file(other)+'"] .art'):file(other)==='index.html'?$('main figure .art'):null;
+ if(!el)return null;const r=el.getBoundingClientRect();
+ return r.bottom>0&&r.top<innerHeight?el:null;
+}
+function nameHero(el,vt){if(!el||!vt)return;el.style.viewTransitionName='hero';const off=()=>el.style.viewTransitionName='';vt.finished.then(off,off)}
+addEventListener('pageswap',e=>{if(e.viewTransition&&e.activation?.entry)nameHero(heroFor(e.activation.entry.url),e.viewTransition)});
+addEventListener('pagereveal',e=>{const from=window.navigation?.activation?.from;if(e.viewTransition&&from)nameHero(heroFor(from.url),e.viewTransition)});
+/* Small things: a fish crosses the footer the first time it scrolls into view. */
+const foot=$('footer');
+if(foot&&!calm&&'IntersectionObserver' in window){
+ const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){foot.classList.add('swim');fio.disconnect()}},{threshold:.5});fio.observe(foot);
 }
