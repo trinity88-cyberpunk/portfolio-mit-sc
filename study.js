@@ -112,3 +112,17 @@ if($('#reel')){
  }));
  reel.addEventListener('close',()=>player.replaceChildren());
 }
+
+document.querySelectorAll('.leaf li').forEach((item, index) => {
+ item.dataset.icon = '📸 🎞️ 📰 🎬 📢 💬 🧠 👥 🧩 🏘️ 🌏 ⚡ 📊 📈 🔎'.split(' ')[index] || '✳';
+});
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('video.preview').forEach(video => {
+ const syncPlayback = () => {
+  if (motionPreference.matches || document.hidden) video.pause();
+  else video.play().catch(() => {});
+ };
+ motionPreference.addEventListener('change', syncPlayback);
+ document.addEventListener('visibilitychange', syncPlayback);
+ syncPlayback();
+});

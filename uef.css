@@ -1,0 +1,14 @@
+.uef-screenings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(16px, 3vw, 32px);
+  max-width: 980px;
+  margin: 24px auto 55px;
+}
+.uef-screenings figure { width: 100%; margin: 0; }
+.uef-screenings video { display: block; width: 100%; aspect-ratio: 9/16; background: #171619; border-radius: 4px; }
+.uef-screenings figcaption strong { display: block; font: 500 1.22rem/1.2 Georgia, serif; color: var(--ink); letter-spacing: normal; margin: 6px 0; }
+@media (max-width: 650px) {
+  .uef-screenings { grid-template-columns: minmax(0, 300px); justify-content: center; gap: 28px; }
+}
